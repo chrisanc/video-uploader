@@ -47,3 +47,15 @@ The system must
 
 
 ## Core entities
+
+The system will use a PostgreSQL database to save the information and S3 buckets for the videos.
+
+The database entities are:
+
+- **Video**:
+    - Title
+    - Description
+    - Date
+    - Likes
+    - Dislikes
+    - Link
