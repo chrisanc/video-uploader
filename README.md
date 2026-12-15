@@ -16,6 +16,13 @@ The tech stack I used:
 
 - `Java 21`
 
-- `Java Swing API`
+- `Tomcat`
+
+- `JDBC` (Java Database Connectivity)
 
 - `AWS Emulator` (for local development)
+
+
+## Other documents (see)
+
+- [System design process](docs/DESIGN.md)

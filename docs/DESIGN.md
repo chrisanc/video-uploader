@@ -33,7 +33,6 @@ The user must be able to perform the next actions:
 
 - Edit an uploaded video information
 
-For simplicity (now), the app won't require log in, as everything will be local and for only one user.
 
 ### Non-functional
 
@@ -52,6 +51,12 @@ The system will use a PostgreSQL database to save the information and S3 buckets
 
 The database entities are:
 
+- **User**
+    - ID
+    - Name
+    - Subscribers
+    - TotalVideos
+
 - **Video**:
     - Title
     - Description
@@ -59,3 +64,8 @@ The database entities are:
     - Likes
     - Dislikes
     - Link
+    - User ID
+
+These entities are described visually on the Figure 1:
+
+![entities](assets/entities.png "Figure 1")
