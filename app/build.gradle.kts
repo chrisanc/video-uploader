@@ -23,6 +23,13 @@ dependencies {
 
     // This dependency is used by the application.
     implementation(libs.guava)
+
+    implementation("org.postgresql:postgresql:42.7.5")
+
+    implementation("io.github.cdimascio:dotenv-java:3.2.0")
+
+    // Source: https://mvnrepository.com/artifact/org.apache.tomcat.embed/tomcat-embed-core
+    implementation("org.apache.tomcat.embed:tomcat-embed-core:11.0.30")
 }
 
 // Apply a specific Java toolchain to ease working on different environments.

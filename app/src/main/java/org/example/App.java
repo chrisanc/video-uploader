@@ -3,12 +3,25 @@
  */
 package org.example;
 
-public class App {
-    public String getGreeting() {
-        return "Hello World!";
-    }
+import java.sql.Connection;
+import java.util.logging.Logger;
 
+import org.example.jdbc.DBConn;
+
+import io.github.cdimascio.dotenv.Dotenv;
+
+public class App {
     public static void main(String[] args) {
-        System.out.println(new App().getGreeting());
+        // Initialize required variables
+        Dotenv env = Dotenv.configure().directory("../").load();
+        Logger logger = Logger.getLogger(App.class.getName());
+        try (DBConn db = new DBConn(env)) {
+            logger.info("Starting the app...");
+            Connection conn = db.getConnection();
+        } catch (Exception e) {
+            Logger.getLogger(
+                e.getStackTrace()[0].getClassName()
+            ).severe(e.getMessage());
+        }
     }
 }
