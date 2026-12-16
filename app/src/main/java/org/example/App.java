@@ -6,7 +6,7 @@ package org.example;
 import java.sql.Connection;
 import java.util.logging.Logger;
 
-import org.example.jdbc.DBConn;
+import org.example.jdbc.domain.adapters.DBConn;
 
 import io.github.cdimascio.dotenv.Dotenv;
 

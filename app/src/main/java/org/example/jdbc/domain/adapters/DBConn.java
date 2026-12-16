@@ -1,4 +1,4 @@
-package org.example.jdbc;
+package org.example.jdbc.domain.adapters;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
