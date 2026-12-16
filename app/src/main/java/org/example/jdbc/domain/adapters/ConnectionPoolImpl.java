@@ -1,7 +1,9 @@
 package org.example.jdbc.domain.adapters;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.Semaphore;
@@ -12,16 +14,20 @@ public class ConnectionPoolImpl implements ConnectionPool {
     // Total concurrent operations allowed
     private final BlockingQueue<Connection> queue;
     private final Semaphore semaphore;
-    private final Connection conn;
 
-    public ConnectionPoolImpl(Connection conn, int n) throws SQLException {
+    public ConnectionPoolImpl(Map<String, String> env, int n) throws SQLException {
         this.semaphore = new Semaphore(n);
         this.queue = new ArrayBlockingQueue<>(n);
-        this.conn = conn;
 
         // Eagerly load the connections into the queue (no matter if we're not using them yet)
         while (this.queue.remainingCapacity() > 0) {
-            queue.add(this.conn);
+            queue.add(
+                DriverManager.getConnection(
+                    env.get("DATABASE_URL"),
+                    env.get("DATABASE_USER"),
+                    env.get("DATABASE_PWD")
+                )
+            );
         }
     }
 

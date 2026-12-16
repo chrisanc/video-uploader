@@ -3,7 +3,7 @@
  */
 package org.example;
 
-import java.sql.DriverManager;
+import java.util.Map;
 import java.util.logging.Logger;
 
 import org.example.jdbc.domain.adapters.ConnectionPoolImpl;
@@ -21,10 +21,10 @@ public class App {
         Logger logger = Logger.getLogger(App.class.getName());
         try (
             ConnectionPool conn = new ConnectionPoolImpl(
-                DriverManager.getConnection(
-                    env.get("DATABASE_URL"),
-                    env.get("DATABASE_USER"),
-                    env.get("DATABASE_PWD")
+                Map.of(
+                    "DATABASE_URL", env.get("DATABASE_URL"),
+                    "DATABASE_USER", env.get("DATABASE_USER"),
+                    "DATABASE_PWD", env.get("DATABASE_PWD")
                 ), AVAILABLE_CONNECTIONS
             );
             ThreadExecutor executor = new ThreadExecutorImpl(AVAILABLE_CONNECTIONS);
