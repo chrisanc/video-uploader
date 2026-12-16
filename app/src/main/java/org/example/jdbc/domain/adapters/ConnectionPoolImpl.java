@@ -12,24 +12,24 @@ public class ConnectionPoolImpl implements ConnectionPool {
     // Total concurrent operations allowed
     private final BlockingQueue<Connection> queue;
     private final Semaphore semaphore;
-    private final DBConn db;
+    private final Connection conn;
 
-    public ConnectionPoolImpl(DBConn db, int n) throws SQLException {
+    public ConnectionPoolImpl(Connection conn, int n) throws SQLException {
         this.semaphore = new Semaphore(n);
         this.queue = new ArrayBlockingQueue<>(n);
-        this.db = db;
+        this.conn = conn;
 
         // Eagerly load the connections into the queue (no matter if we're not using them yet)
         while (this.queue.remainingCapacity() > 0) {
-            queue.add(this.db.getConnection());
+            queue.add(this.conn);
         }
     }
 
     @Override
     public Connection getConnection() throws InterruptedException {
         semaphore.acquire();
-        Connection conn = queue.poll();
-        return conn;
+        Connection value = queue.poll();
+        return value;
     }
 
     @Override

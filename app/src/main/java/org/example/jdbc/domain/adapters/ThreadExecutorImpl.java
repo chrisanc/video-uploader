@@ -23,7 +23,7 @@ public class ThreadExecutorImpl implements ThreadExecutor {
     }
 
     @Override
-    public void shutdown() {
+    public void close() {
         this.poolExecutor.shutdown();
     }
 }

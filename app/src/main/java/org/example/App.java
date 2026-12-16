@@ -3,10 +3,10 @@
  */
 package org.example;
 
+import java.sql.DriverManager;
 import java.util.logging.Logger;
 
 import org.example.jdbc.domain.adapters.ConnectionPoolImpl;
-import org.example.jdbc.domain.adapters.DBConn;
 import org.example.jdbc.domain.adapters.ThreadExecutorImpl;
 import org.example.jdbc.domain.ports.ConnectionPool;
 import org.example.jdbc.domain.ports.ThreadExecutor;
@@ -20,13 +20,17 @@ public class App {
         Dotenv env = Dotenv.configure().directory("../").load();
         Logger logger = Logger.getLogger(App.class.getName());
         try (
-            DBConn db = new DBConn(env);
-            ConnectionPool conn = new ConnectionPoolImpl(db, AVAILABLE_CONNECTIONS);
+            ConnectionPool conn = new ConnectionPoolImpl(
+                DriverManager.getConnection(
+                    env.get("DATABASE_URL"),
+                    env.get("DATABASE_USER"),
+                    env.get("DATABASE_PWD")
+                ), AVAILABLE_CONNECTIONS
+            );
+            ThreadExecutor executor = new ThreadExecutorImpl(AVAILABLE_CONNECTIONS);
         ) {
             logger.info("Starting the app...");
-            ThreadExecutor executor = new ThreadExecutorImpl(AVAILABLE_CONNECTIONS);
-            executor.execute(() -> System.out.println("pene"));
-            executor.shutdown();
+            executor.execute(() -> System.out.println("hey"));
         } catch (Exception e) {
             Logger.getLogger(
                 e.getStackTrace()[0].getClassName()
