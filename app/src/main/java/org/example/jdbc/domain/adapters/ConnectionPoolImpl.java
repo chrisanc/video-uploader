@@ -8,7 +8,7 @@ import java.util.concurrent.Semaphore;
 
 import org.example.jdbc.domain.ports.ConnectionPool;
 
-public class ConnectionPoolImpl implements ConnectionPool, AutoCloseable {
+public class ConnectionPoolImpl implements ConnectionPool {
     // Total concurrent operations allowed
     private final BlockingQueue<Connection> queue;
     private final Semaphore semaphore;

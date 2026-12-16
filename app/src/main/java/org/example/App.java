@@ -3,21 +3,30 @@
  */
 package org.example;
 
-import java.sql.Connection;
 import java.util.logging.Logger;
 
+import org.example.jdbc.domain.adapters.ConnectionPoolImpl;
 import org.example.jdbc.domain.adapters.DBConn;
+import org.example.jdbc.domain.adapters.ThreadExecutorImpl;
+import org.example.jdbc.domain.ports.ConnectionPool;
+import org.example.jdbc.domain.ports.ThreadExecutor;
 
 import io.github.cdimascio.dotenv.Dotenv;
 
 public class App {
+    private static final int AVAILABLE_CONNECTIONS = 2;
     public static void main(String[] args) {
         // Initialize required variables
         Dotenv env = Dotenv.configure().directory("../").load();
         Logger logger = Logger.getLogger(App.class.getName());
-        try (DBConn db = new DBConn(env)) {
+        try (
+            DBConn db = new DBConn(env);
+            ConnectionPool conn = new ConnectionPoolImpl(db, AVAILABLE_CONNECTIONS);
+        ) {
             logger.info("Starting the app...");
-            Connection conn = db.getConnection();
+            ThreadExecutor executor = new ThreadExecutorImpl(AVAILABLE_CONNECTIONS);
+            executor.execute(() -> System.out.println("pene"));
+            executor.shutdown();
         } catch (Exception e) {
             Logger.getLogger(
                 e.getStackTrace()[0].getClassName()
