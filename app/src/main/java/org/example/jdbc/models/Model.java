@@ -1,17 +1,19 @@
 package org.example.jdbc.models;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 
-import org.example.jdbc.domain.ports.ConnectionPool;
-
 public abstract class Model<T> {
-    protected final ConnectionPool pool;
+    protected Connection conn;
 
-    public Model(ConnectionPool pool) {
-        this.pool = pool;
+    public Model(Connection conn) {
+        this.conn = conn;
+    }
+
+    protected void setConnection(Connection conn) {
+        this.conn = conn;
     }
 
     abstract void init() throws SQLException, InterruptedException;
-
     abstract boolean create(T entity) throws SQLException, InterruptedException;
 }
