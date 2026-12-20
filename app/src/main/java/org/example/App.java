@@ -3,20 +3,43 @@
  */
 package org.example;
 
+import java.net.InetSocketAddress;
 import java.util.Map;
 import java.util.logging.Logger;
 
+import org.example.infra.controllers.Controller;
+import org.example.infra.controllers.UserController;
 import org.example.jdbc.domain.adapters.ConnectionPoolImpl;
 import org.example.jdbc.domain.adapters.ThreadExecutorImpl;
 import org.example.jdbc.domain.ports.ConnectionPool;
 import org.example.jdbc.domain.ports.ThreadExecutor;
+import org.example.jdbc.models.UserModel;
+
+import com.sun.net.httpserver.HttpServer;
 
 import io.github.cdimascio.dotenv.Dotenv;
 
 public class App {
     private static final int AVAILABLE_CONNECTIONS = 2;
-    public static void main(String[] args) {
-        // Initialize required variables
+    public static void main(String[] args) throws Exception {
+        // Define the routes and their implementations
+        Map<String, Controller<?>> map = Map.of(
+            "/api/user", new UserController(new UserModel(null))
+        );
+        // Initialize the HTTP server
+        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+        // Set up the method contexts (HTTP Methods and)
+        for (Map.Entry<String, Controller<?>> entry : map.entrySet()) {
+            server.createContext(entry.getKey(), exchange -> {
+                try(exchange) {
+                    entry.getValue().getContext(exchange);
+                } catch (Exception e) {
+                    System.err.println(e);
+                }
+            });
+        }
+
+        // Initialize required variables for backend and concurrency purposes
         Dotenv env = Dotenv.configure().directory("../").load();
         Logger logger = Logger.getLogger(App.class.getName());
         try (
@@ -30,7 +53,10 @@ public class App {
             ThreadExecutor executor = new ThreadExecutorImpl(AVAILABLE_CONNECTIONS);
         ) {
             logger.info("Starting the app...");
-            executor.execute(() -> System.out.println("hey"));
+
+            // Run the HTTP server
+            server.start();
+            logger.info("Server started!");
         } catch (Exception e) {
             Logger.getLogger(
                 e.getStackTrace()[0].getClassName()

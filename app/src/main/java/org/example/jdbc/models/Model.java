@@ -14,6 +14,6 @@ public abstract class Model<T> {
         this.conn = conn;
     }
 
-    abstract void init() throws SQLException, InterruptedException;
-    abstract boolean create(T entity) throws SQLException, InterruptedException;
+    public abstract void init() throws SQLException, InterruptedException;
+    public abstract boolean create(T entity) throws SQLException, InterruptedException;
 }

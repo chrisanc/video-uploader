@@ -22,7 +22,7 @@ public class UserModel extends Model<User> {
                 "name text NOT NULL," +
                 "subs INT NOT NULL," +
                 "videos INT NOT NULL" +
-                ")"
+                ");"
             );
         }
     }
@@ -30,11 +30,11 @@ public class UserModel extends Model<User> {
     @Override
     public boolean create(User entity) throws SQLException, InterruptedException {
         try (PreparedStatement st = this.conn.prepareStatement(
-            "INSERT INTO user(name, subs, videos) VALUES (?, ?, ?)"
+            "INSERT INTO user(name, subs, videos) VALUES (?, ?, ?);"
         )) {
-            st.setString(2, entity.getName());
-            st.setInt(3, entity.getSubs());
-            st.setInt(4, entity.getVideos());
+            st.setString(1, entity.getName());
+            st.setInt(2, entity.getSubs());
+            st.setInt(3, entity.getVideos());
             return st.execute();
         }
     }
