@@ -21,13 +21,13 @@ import com.sun.net.httpserver.HttpServer;
 import io.github.cdimascio.dotenv.Dotenv;
 
 public class App {
-    private static final int AVAILABLE_CONNECTIONS = 2;
+    private static final int AVAILABLE_CONNECTIONS = 6;
     public static void main(String[] args) throws Exception {
         // Define a singleton instance for each necessary class
         Gson gson = new Gson();
         // Define the routes and their implementations
         Map<String, Controller<?>> map = Map.of(
-            "/api/user", new UserController(new UserModel(null), gson)
+            "/api/users", new UserController(new UserModel(null), gson)
         );
         Logger logger = Logger.getLogger(App.class.getName());
         // Initialize the HTTP server
@@ -35,7 +35,7 @@ public class App {
 
         // Initialize required variables for backend and concurrency purposes
         Dotenv env = Dotenv.configure().directory("../").load();
-        try (
+        try {
             ConnectionPool conn = new ConnectionPoolImpl(
                 Map.of(
                     "DATABASE_URL", env.get("DATABASE_URL"),
@@ -44,25 +44,31 @@ public class App {
                 ), AVAILABLE_CONNECTIONS
             );
             ThreadExecutor executor = new ThreadExecutorImpl(AVAILABLE_CONNECTIONS);
-        ) {
-            logger.info("Starting the app...");
 
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    server.stop(0);
+                    conn.close();
+                    executor.close();
+                } catch (Exception e) {}
+            }));
+
+            logger.info("Starting the app...");
             // Set up the method contexts (HTTP methods)
             for (Map.Entry<String, Controller<?>> entry : map.entrySet()) {
                 server.createContext(entry.getKey(), exchange -> {
-                    executor.execute(() -> {
-                        try {
-                            entry.getValue().getContext(exchange, conn);
-                        } catch (Exception e) {
-                            logger.severe(e.getMessage());
-                        }
-                    });
+                    System.out.println("---------------------");
+                    try {
+                        entry.getValue().getContext(exchange, conn);
+                    } catch (Exception e) {
+                        logger.severe(e.getMessage());
+                    }
                 });
                 logger.info(
                     String.format("The endpoint %s is ready", entry.getKey())
                 );
             }
-
+            server.setExecutor(executor);
             // Run the HTTP server
             server.start();
             logger.info("Server started!");

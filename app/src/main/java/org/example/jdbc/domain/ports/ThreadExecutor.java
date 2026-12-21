@@ -1,5 +1,8 @@
 package org.example.jdbc.domain.ports;
 
-public interface ThreadExecutor extends AutoCloseable {
+import java.util.concurrent.Executor;
+
+public interface ThreadExecutor extends AutoCloseable, Executor {
+    @Override
     void execute(Runnable runnable);
 }

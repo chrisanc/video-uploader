@@ -13,7 +13,7 @@ public class ThreadExecutorImpl implements ThreadExecutor {
         // Maximum 10 threads, minimum 2. 10 sec timeout.
         // The queue is for the pending jobs to execute
         this.poolExecutor = new ThreadPoolExecutor(
-            2, n, 10, TimeUnit.SECONDS, new ArrayBlockingQueue<>(n)
+            2, 14, 100, TimeUnit.SECONDS, new ArrayBlockingQueue<>(n)
         );
     }
 

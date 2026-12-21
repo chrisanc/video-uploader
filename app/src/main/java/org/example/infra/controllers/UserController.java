@@ -26,7 +26,7 @@ public class UserController extends Controller<User> {
 
     @Override
     public String doGet() {
-        return "";
+        return "{\"name\": \"juan\"}";
     }
 
     @Override
