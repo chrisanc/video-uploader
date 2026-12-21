@@ -10,8 +10,12 @@ public abstract class Model<T> {
         this.conn = conn;
     }
 
-    protected void setConnection(Connection conn) {
+    public void setConnection(Connection conn) {
         this.conn = conn;
+    }
+
+    public Connection getConnection() {
+        return this.conn;
     }
 
     public abstract void init() throws SQLException, InterruptedException;

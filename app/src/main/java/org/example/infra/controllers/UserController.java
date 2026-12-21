@@ -21,7 +21,7 @@ public class UserController extends Controller<User> {
         if (!this.getModel().create(entity)) {
             throw new SQLException("The query wasn't executed successfully");
         }
-        return "";
+        return this.fromEntity(entity, User.class);
     }
 
     @Override

@@ -15,6 +15,7 @@ import org.example.jdbc.domain.ports.ConnectionPool;
 import org.example.jdbc.domain.ports.ThreadExecutor;
 import org.example.jdbc.models.UserModel;
 
+import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpServer;
 
 import io.github.cdimascio.dotenv.Dotenv;
@@ -22,26 +23,18 @@ import io.github.cdimascio.dotenv.Dotenv;
 public class App {
     private static final int AVAILABLE_CONNECTIONS = 2;
     public static void main(String[] args) throws Exception {
+        // Define a singleton instance for each necessary class
+        Gson gson = new Gson();
         // Define the routes and their implementations
         Map<String, Controller<?>> map = Map.of(
-            "/api/user", new UserController(new UserModel(null))
+            "/api/user", new UserController(new UserModel(null), gson)
         );
+        Logger logger = Logger.getLogger(App.class.getName());
         // Initialize the HTTP server
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
-        // Set up the method contexts (HTTP Methods and)
-        for (Map.Entry<String, Controller<?>> entry : map.entrySet()) {
-            server.createContext(entry.getKey(), exchange -> {
-                try(exchange) {
-                    entry.getValue().getContext(exchange);
-                } catch (Exception e) {
-                    System.err.println(e);
-                }
-            });
-        }
 
         // Initialize required variables for backend and concurrency purposes
         Dotenv env = Dotenv.configure().directory("../").load();
-        Logger logger = Logger.getLogger(App.class.getName());
         try (
             ConnectionPool conn = new ConnectionPoolImpl(
                 Map.of(
@@ -53,6 +46,20 @@ public class App {
             ThreadExecutor executor = new ThreadExecutorImpl(AVAILABLE_CONNECTIONS);
         ) {
             logger.info("Starting the app...");
+
+            // Set up the method contexts (HTTP methods)
+            for (Map.Entry<String, Controller<?>> entry : map.entrySet()) {
+                server.createContext(entry.getKey(), exchange -> {
+                    executor.execute(() -> {
+                        try {
+                            entry.getValue().getContext(exchange, null, conn);
+                        } catch (Exception e) {}
+                    });
+                });
+                logger.info(
+                    String.format("The endpoint %s is ready", entry.getKey())
+                );
+            }
 
             // Run the HTTP server
             server.start();
