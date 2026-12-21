@@ -21,45 +21,49 @@ import com.sun.net.httpserver.HttpServer;
 import io.github.cdimascio.dotenv.Dotenv;
 
 public class App {
-    private static final int AVAILABLE_CONNECTIONS = 6;
     public static void main(String[] args) throws Exception {
-        // Define a singleton instance for each necessary class
-        Gson gson = new Gson();
-        // Define the routes and their implementations
-        Map<String, Controller<?>> map = Map.of(
-            "/api/users", new UserController(new UserModel(null), gson)
-        );
-        Logger logger = Logger.getLogger(App.class.getName());
-        // Initialize the HTTP server
-        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
-
-        // Initialize required variables for backend and concurrency purposes
-        Dotenv env = Dotenv.configure().directory("../").load();
         try {
-            ConnectionPool conn = new ConnectionPoolImpl(
+            AppManager manager = new AppManager();
+            manager.start();
+            manager.stop();
+        } catch (Exception e) {
+            Logger.getLogger(
+                e.getStackTrace()[0].getClassName()
+            ).severe(e.getMessage());
+        }
+    }
+
+    private static class AppManager {
+        private final Gson gson;
+        private final Logger logger;
+        private final ConnectionPool pool;
+        private final ThreadExecutor executor;
+        private final HttpServer server;
+        private static final int AVAILABLE_CONNECTIONS = 6;
+
+        public AppManager() throws Exception {
+            this.gson = new Gson();
+            this.logger = Logger.getLogger(App.class.getName());
+            
+            // Resources
+            Dotenv env = Dotenv.configure().directory("../").load();
+            this.pool = new ConnectionPoolImpl(
                 Map.of(
                     "DATABASE_URL", env.get("DATABASE_URL"),
                     "DATABASE_USER", env.get("DATABASE_USER"),
                     "DATABASE_PWD", env.get("DATABASE_PWD")
                 ), AVAILABLE_CONNECTIONS
             );
-            ThreadExecutor executor = new ThreadExecutorImpl(AVAILABLE_CONNECTIONS);
+            this.server = HttpServer.create(new InetSocketAddress(8080), 0);
+            this.executor = new ThreadExecutorImpl(AVAILABLE_CONNECTIONS);
+        }
 
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                try {
-                    server.stop(0);
-                    conn.close();
-                    executor.close();
-                } catch (Exception e) {}
-            }));
-
-            logger.info("Starting the app...");
-            // Set up the method contexts (HTTP methods)
-            for (Map.Entry<String, Controller<?>> entry : map.entrySet()) {
+        public void start() {
+            Map<String, Controller<?>> endpoints = this.getEndpoints();
+            for (Map.Entry<String, Controller<?>> entry : endpoints.entrySet()) {
                 server.createContext(entry.getKey(), exchange -> {
-                    System.out.println("---------------------");
                     try {
-                        entry.getValue().getContext(exchange, conn);
+                        entry.getValue().getContext(exchange, this.pool);
                     } catch (Exception e) {
                         logger.severe(e.getMessage());
                     }
@@ -68,14 +72,29 @@ public class App {
                     String.format("The endpoint %s is ready", entry.getKey())
                 );
             }
-            server.setExecutor(executor);
-            // Run the HTTP server
-            server.start();
-            logger.info("Server started!");
-        } catch (Exception e) {
-            Logger.getLogger(
-                e.getStackTrace()[0].getClassName()
-            ).severe(e.getMessage());
+
+            // Configure and start the server
+            this.server.setExecutor(this.executor);
+            this.server.start();
+            this.logger.info("Server started!");
+        }
+
+        public void stop() {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    this.server.stop(0);
+                    this.pool.close();
+                    this.executor.close();
+                } catch (Exception e) {
+                    this.logger.severe(e.getMessage());
+                }
+            }));
+        }
+
+        private Map<String, Controller<?>> getEndpoints() {
+            return Map.of(
+                "/api/users", new UserController(new UserModel(null), gson)
+            );
         }
     }
 }
