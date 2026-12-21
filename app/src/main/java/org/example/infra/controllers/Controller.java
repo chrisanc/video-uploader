@@ -8,12 +8,12 @@ import org.example.jdbc.models.Model;
 import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpExchange;
 
-public abstract class Controller<T extends Serializable> {
+public abstract class Controller<T extends Serializable> implements HttpMethod<T> {
     private final Gson gson;
     private final Model<T> model;
 
-    public Controller(Model<T> model) {
-        this.gson = new Gson();
+    public Controller(Model<T> model, Gson gson) {
+        this.gson = gson;
         this.model = model;
     }
 
@@ -21,7 +21,30 @@ public abstract class Controller<T extends Serializable> {
      * Gets the whole context for the web server to use with
      * @param exchange
      */
-    public abstract void getContext(HttpExchange exchange) throws Exception;
+    public void getContext(HttpExchange exchange, Class<T> clazz) throws Exception {
+        String method = exchange.getRequestMethod();
+        String response;
+        
+        switch (method) {
+            case "POST" -> {
+                T entity = this.toEntity(exchange.getRequestBody().readAllBytes(), clazz);
+                response = this.doPost(entity);
+            }
+            case "GET"  -> response = this.doGet();
+            default     -> throw new AssertionError();
+        }
+
+        byte[] bytes = response.getBytes();
+        
+        // Build and send the response to the client
+        exchange.getResponseHeaders()
+        .set("Content-Type", "application/json; charset=UTF-8");
+
+        exchange.sendResponseHeaders(200, bytes.length);
+
+        exchange.getResponseBody().write(bytes);
+        exchange.close();
+    }
 
     public T toEntity(byte[] bytes, Class<T> clazz) {
         return this.gson.fromJson(

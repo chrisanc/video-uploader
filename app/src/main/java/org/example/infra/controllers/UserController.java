@@ -1,34 +1,26 @@
 package org.example.infra.controllers;
 
+import java.io.IOException;
+import java.sql.SQLException;
+
 import org.example.jdbc.entities.User;
 import org.example.jdbc.models.Model;
 
-import com.sun.net.httpserver.HttpExchange;
+import com.google.gson.Gson;
 
-public class UserController extends Controller<User> implements HttpMethod<User> {
-
-    public UserController(Model<User> model) {
-        super(model);
+public class UserController extends Controller<User> {
+    public UserController(Model<User> model, Gson gson) {
+        super(model, gson);
     }
 
     @Override
-    public void getContext(HttpExchange exchange) throws Exception {
-        String method = exchange.getRequestMethod();
-        String response;
-        
-        User entity = this.toEntity(exchange.getRequestBody().readAllBytes(), User.class);
-        switch (method) {
-            case "POST" -> response = this.doPost(entity);
-            case "GET"  -> response = this.doGet();
-            default     -> throw new AssertionError();
+    public String doPost(User entity) throws Exception {
+        if (entity.getSubs() < 0 || entity.getSubs() > Integer.MAX_VALUE) {
+            throw new IOException("The subscribers value is not a valid unsigned integer");
         }
-
-        exchange.getResponseBody().write(response.getBytes());
-        exchange.close();
-    }
-
-    @Override
-    public String doPost(User entity) {
+        if (!this.getModel().create(entity)) {
+            throw new SQLException("The query wasn't executed successfully");
+        }
         return "";
     }
 
