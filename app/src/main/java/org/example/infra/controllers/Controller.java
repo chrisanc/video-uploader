@@ -23,7 +23,7 @@ public abstract class Controller<T extends Serializable> implements HttpMethod<T
      * Gets the whole context for the web server to use with
      * @param exchange
      */
-    public void getContext(HttpExchange exchange, Class<T> clazz, ConnectionPool pool) throws Exception {
+    public void getContext(HttpExchange exchange, ConnectionPool pool) throws Exception {
         Connection conn = null;
         try (exchange) {
             String method = exchange.getRequestMethod();
@@ -35,7 +35,7 @@ public abstract class Controller<T extends Serializable> implements HttpMethod<T
             
             switch (method) {
                 case "POST" -> {
-                    T entity = this.toEntity(exchange.getRequestBody().readAllBytes(), clazz);
+                    T entity = this.toEntity(exchange.getRequestBody().readAllBytes());
                     response = this.doPost(entity);
                 }
                 case "GET"  -> response = this.doGet();
@@ -58,17 +58,19 @@ public abstract class Controller<T extends Serializable> implements HttpMethod<T
         }
     }
 
-    public String fromEntity(T entity, Class<T> clazz) {
-        return this.gson.toJson(entity, clazz);
+    public String fromEntity(T entity) {
+        return this.gson.toJson(entity, this.getType());
     }
 
-    private T toEntity(byte[] bytes, Class<T> clazz) {
+    private T toEntity(byte[] bytes) {
         return this.gson.fromJson(
-            new String(bytes, StandardCharsets.UTF_8), clazz
+            new String(bytes, StandardCharsets.UTF_8), this.getType()
         );
     }
 
     public Model<T> getModel() {
         return this.model;
     }
+
+    abstract protected Class<T> getType();
 }

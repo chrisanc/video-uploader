@@ -52,8 +52,10 @@ public class App {
                 server.createContext(entry.getKey(), exchange -> {
                     executor.execute(() -> {
                         try {
-                            entry.getValue().getContext(exchange, null, conn);
-                        } catch (Exception e) {}
+                            entry.getValue().getContext(exchange, conn);
+                        } catch (Exception e) {
+                            logger.severe(e.getMessage());
+                        }
                     });
                 });
                 logger.info(
