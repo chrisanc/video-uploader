@@ -31,7 +31,7 @@ public abstract class Controller<T extends Serializable> implements HttpMethod<T
      */
     public void getContext(HttpExchange exchange, ConnectionPool pool) throws Exception {
         Connection conn = null;
-        try (exchange) {
+        try {
             String method = exchange.getRequestMethod();
             String response;
 
@@ -49,8 +49,6 @@ public abstract class Controller<T extends Serializable> implements HttpMethod<T
                 default     -> throw new AssertionError();
             }
 
-            pool.setConnection(conn);
-
             byte[] bytes = response.getBytes();
             
             // Build and send the response to the client
@@ -60,8 +58,13 @@ public abstract class Controller<T extends Serializable> implements HttpMethod<T
             exchange.sendResponseHeaders(200, bytes.length);
 
             exchange.getResponseBody().write(bytes);
+        } catch (Exception e) {
+            byte[] bytes = e.getMessage().getBytes();
+            exchange.sendResponseHeaders(500, bytes.length);
+            exchange.getResponseBody().write(bytes);
         } finally {
             pool.setConnection(conn);
+            exchange.close();
         }
     }
 

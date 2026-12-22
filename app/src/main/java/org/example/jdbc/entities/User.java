@@ -4,12 +4,16 @@ import java.io.Serializable;
 
 public class User implements Serializable {
     private String id;
+    private String email;
+    private String username;
     private String name;
     private Integer subs;
     private Integer videos;
 
-    public User(String id, String name, Integer subs, Integer videos) {
+    public User(String id, String name, String email, String username, Integer subs, Integer videos) {
         this.id = id;
+        this.email = email;
+        this.username = username;
         this.name = name;
         this.subs = subs;
         this.videos = videos;
@@ -21,6 +25,22 @@ public class User implements Serializable {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public String getEmail() {
+        return this.email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getUsername() {
+        return this.username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getName() {

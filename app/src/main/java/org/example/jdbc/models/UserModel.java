@@ -22,6 +22,8 @@ public class UserModel extends Model<User> {
             st.execute(
                 "CREATE TABLE IF NOT EXISTS users (" +
                 "id uuid PRIMARY KEY DEFAULT gen_random_uuid()," +
+                "email text UNIQUE NOT NULL," +
+                "username text UNIQUE NOT NULL," +
                 "name text NOT NULL," +
                 "subs INT NOT NULL," +
                 "videos INT NOT NULL" +
@@ -33,25 +35,27 @@ public class UserModel extends Model<User> {
     @Override
     public boolean create(User entity) throws SQLException, InterruptedException {
         try (PreparedStatement st = this.conn.prepareStatement(
-            "INSERT INTO users(name, subs, videos) VALUES (?, ?, ?);"
+            "INSERT INTO users(email, username, name, subs, videos) VALUES (?, ?, ?, ?, ?);"
         )) {
-            st.setString(1, entity.getName());
-            st.setInt(2, entity.getSubs());
-            st.setInt(3, entity.getVideos());
-            st.execute();
+            st.setString(1, entity.getEmail());
+            st.setString(2, entity.getUsername());
+            st.setString(3, entity.getName());
+            st.setInt(4, entity.getSubs());
+            st.setInt(5, entity.getVideos());
+            return st.execute();
         }
-
-        return true;
     }
 
     @Override
     public List<User> retrieve() throws SQLException, InterruptedException {
         List<User> results = new ArrayList<>();
-        try (Statement st = this.conn.createStatement()) {
+        try (
+            Statement st = this.conn.createStatement();
             ResultSet r = st.executeQuery("SELECT * FROM users;");
+        ) {
             while (r.next()) {
                 results.add(new User(
-                    r.getString(1), r.getString(2), r.getInt(3), r.getInt(4)
+                    r.getString(1), r.getString(2), r.getString(3), r.getString(4), r.getInt(5), r.getInt(6)
                 ));
             }
         }

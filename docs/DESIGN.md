@@ -54,6 +54,8 @@ The database entities are:
 - **User**
     - ID
     - Name
+    - Username
+    - Email
     - Subscribers
     - TotalVideos
 
