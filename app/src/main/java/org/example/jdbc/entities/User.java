@@ -8,6 +8,13 @@ public class User implements Serializable {
     private Integer subs;
     private Integer videos;
 
+    public User(String id, String name, Integer subs, Integer videos) {
+        this.id = id;
+        this.name = name;
+        this.subs = subs;
+        this.videos = videos;
+    }
+
     public String getId() {
         return this.id;
     }

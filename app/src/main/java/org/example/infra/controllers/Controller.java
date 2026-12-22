@@ -3,6 +3,7 @@ package org.example.infra.controllers;
 import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.util.logging.Logger;
 
 import org.example.jdbc.domain.ports.ConnectionPool;
 import org.example.jdbc.models.Model;
@@ -17,6 +18,11 @@ public abstract class Controller<T extends Serializable> implements HttpMethod<T
     public Controller(Model<T> model, Gson gson) {
         this.gson = gson;
         this.model = model;
+        try {
+            this.model.init();
+        } catch (Exception e) {
+            Logger.getLogger(Controller.class.getName()).severe(e.getMessage());
+        }
     }
 
     /**
@@ -36,6 +42,7 @@ public abstract class Controller<T extends Serializable> implements HttpMethod<T
             switch (method) {
                 case "POST" -> {
                     T entity = this.toEntity(exchange.getRequestBody().readAllBytes());
+                    if (entity == null) return;
                     response = this.doPost(entity);
                 }
                 case "GET"  -> response = this.doGet();
@@ -60,6 +67,10 @@ public abstract class Controller<T extends Serializable> implements HttpMethod<T
 
     public String fromEntity(T entity) {
         return this.gson.toJson(entity, this.getType());
+    }
+
+    public <U> String fromEntity(U entity, Class<U> clazz) {
+        return this.gson.toJson(entity, clazz);
     }
 
     private T toEntity(byte[] bytes) {

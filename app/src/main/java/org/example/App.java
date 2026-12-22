@@ -4,6 +4,7 @@
 package org.example;
 
 import java.net.InetSocketAddress;
+import java.sql.Connection;
 import java.util.Map;
 import java.util.logging.Logger;
 
@@ -82,6 +83,7 @@ public class App {
         public void stop() {
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                 try {
+                    this.logger.info("Shutting down the HTTP server...");
                     this.server.stop(0);
                     this.pool.close();
                     this.executor.close();
@@ -92,9 +94,17 @@ public class App {
         }
 
         private Map<String, Controller<?>> getEndpoints() {
-            return Map.of(
-                "/api/users", new UserController(new UserModel(null), gson)
-            );
+            try {
+                Connection conn = this.pool.getConnection();
+                Map<String, Controller<?>> map = Map.of(
+                    "/api/users", new UserController(new UserModel(conn), gson)
+                );
+                this.pool.setConnection(conn);
+                return map;
+            } catch (InterruptedException e) {
+                System.exit(1);
+            }
+            return null;
         }
     }
 }

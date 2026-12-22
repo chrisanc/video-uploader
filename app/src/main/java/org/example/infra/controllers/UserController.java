@@ -2,6 +2,7 @@ package org.example.infra.controllers;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.List;
 
 import org.example.jdbc.entities.User;
 import org.example.jdbc.models.Model;
@@ -25,8 +26,10 @@ public class UserController extends Controller<User> {
     }
 
     @Override
-    public String doGet() {
-        return "{\"name\": \"juan\"}";
+    public String doGet() throws Exception {
+        List<User> results = this.getModel().retrieve();
+        if (results.isEmpty()) return "[]";
+        return this.fromEntity(results, List.class);
     }
 
     @Override
