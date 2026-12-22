@@ -10,11 +10,13 @@ import java.util.logging.Logger;
 
 import org.example.infra.controllers.Controller;
 import org.example.infra.controllers.UserController;
+import org.example.infra.controllers.VideoController;
 import org.example.jdbc.domain.adapters.ConnectionPoolImpl;
 import org.example.jdbc.domain.adapters.ThreadExecutorImpl;
 import org.example.jdbc.domain.ports.ConnectionPool;
 import org.example.jdbc.domain.ports.ThreadExecutor;
 import org.example.jdbc.models.UserModel;
+import org.example.jdbc.models.VideoModel;
 
 import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpServer;
@@ -97,7 +99,8 @@ public class App {
             try {
                 Connection conn = this.pool.getConnection();
                 Map<String, Controller<?>> map = Map.of(
-                    "/api/users", new UserController(new UserModel(conn), gson)
+                    "/api/users", new UserController(new UserModel(conn), gson),
+                    "/api/videos", new VideoController(new VideoModel(conn), gson)
                 );
                 this.pool.setConnection(conn);
                 return map;

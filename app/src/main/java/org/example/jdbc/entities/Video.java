@@ -1,21 +1,32 @@
 package org.example.jdbc.entities;
 
+import java.io.Serializable;
 import java.sql.Date;
 
-public class Video {
-    private Integer id;
+public class Video implements Serializable {
+    private String id;
     private String title;
     private String description;
     private Date date;
     private Integer likes;
     private Integer dislikes;
+    private String link;
     private String userId;
 
-    public Integer getId() {
+    public Video(String title, String description, Date date, Integer likes, Integer dislikes, String link) {
+        this.title = title;
+        this.description = description;
+        this.date = date;
+        this.likes = likes;
+        this.dislikes = dislikes;
+        this.link = link;
+    }
+
+    public String getId() {
         return this.id;
     }
 
-    public void setId(Integer id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -57,6 +68,14 @@ public class Video {
 
     public void setDislikes(Integer dislikes) {
         this.dislikes = dislikes;
+    }
+
+    public String getLink() {
+        return this.link;
+    }
+
+    public void setLink(String link) {
+        this.link = link;
     }
 
     public String getUserId() {
