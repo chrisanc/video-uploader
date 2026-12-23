@@ -62,4 +62,8 @@ public interface UserRepository extends BaseRepository<User, String> {}
 
 On the base repositories we can define the reusable methods, as Spring will be able to instanciate and make them usable for us using its proxy.
 
+We are using `Repository<T, ID>` instead of `JpaRepository<T, ID>` because we'll only have available the methods we define and nothing else. I do this because most of the time you don't need the methods the `JpaRepository` gives you, as you write your own custom methods.
+
+*Note: The method signing on the interfaces must be equal to any method on the `CrudRepository`, `JpaRepository`, etc... or it won't work.*
+
 This is very useful to reduce loads on the real Spring instances and avoid layer 8 mistakes when writing code. We make sure of just exposing what should be exposed.
