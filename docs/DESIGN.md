@@ -10,6 +10,8 @@ YouTube is often a understimated system because the simplicity it offers makes i
 
 - [**Definition of entities**](#definition-of-entities)
 
+- [**Learning notes**](#learning-notes)
+
 
 ## Definition of entities
 The entities we'll use to define the system will be:
@@ -37,3 +39,27 @@ The entities we'll use to define the system will be:
     <tr><td>dislikes</td><td><b>uint</td></tr>
     <tr><td>user_id</td><td><b>text</td></tr>
     </table>
+
+
+## Learning notes
+
+### Repositories
+
+If you look into `domain/repositories/`, you'll see I didn't implement `JpaRepository` directly on the entity repositories (e.g. `UserRepository`) and that's because there's multiple kind of repositories.
+
+I used a technique where you define intermediate repositories to use the DRY pattern (Don't Repeat Yourself) and define reusable methods for all across my entities. This intermediate repositories must be annotated with the `@NoRepositoryBean` so Spring doesn't try to instanciate them (as they're intermediate and doesn't have a datatype defined yet, just generics).
+
+```java
+@NoRepositoryBean
+public interface ReadOnlyRepository<T, ID> extends Repository<T, ID> {}
+
+@NoRepositoryBean
+public interface BaseRepository<T, ID> extends ReadOnlyRepository<T, ID> {}
+
+// This one will be the only instanciated by Spring
+public interface UserRepository extends BaseRepository<User, String> {}
+```
+
+On the base repositories we can define the reusable methods, as Spring will be able to instanciate and make them usable for us using its proxy.
+
+This is very useful to reduce loads on the real Spring instances and avoid layer 8 mistakes when writing code. We make sure of just exposing what should be exposed.
