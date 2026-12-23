@@ -1,0 +1,60 @@
+package com.example.demo.domain.entities;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.DynamicInsert;
+
+import jakarta.persistence.CheckConstraint;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import lombok.Builder;
+
+@Entity(name = "User")
+@Table(name = "users", uniqueConstraints = {
+    @UniqueConstraint(name="uk_user_email", columnNames = {"email"}),
+    @UniqueConstraint(name="uk_user_uname", columnNames = {"username"})
+})
+@DynamicInsert
+@Builder
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name="id")
+    private UUID id;
+
+    @Column(name="email", unique=true, nullable=false)
+    private String email;
+
+    @Column(name="username", unique=true, nullable=false)
+    private String username;
+
+    @Column(nullable=false)
+    private String name;
+
+    @Column(name="subscribers", check = @CheckConstraint(
+        name="subscribers_min",
+        constraint="subscribers >= 0"
+    ), nullable=false)
+    @ColumnDefault(value="0")
+    private Integer subscribers;
+
+    @Column(
+        name="total_videos", nullable=false, check= @CheckConstraint(
+            name="total_videos_min",
+            constraint="total_videos >=0"
+        )
+    )
+    @ColumnDefault(value="0")
+    private Integer totalVideos;
+
+    @OneToMany(mappedBy="user")
+    private List<Video> videos;
+}

@@ -1,0 +1,57 @@
+package com.example.demo.domain.entities;
+
+import java.util.UUID;
+
+import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.DynamicInsert;
+
+import jakarta.persistence.CheckConstraint;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import lombok.Builder;
+
+@Entity(name="Video")
+@Table(name="video", check = {
+        @CheckConstraint(name="likes_min", constraint="likes >= 0"),
+        @CheckConstraint(name="dislikes_min", constraint="dislikes >= 0")
+    }, uniqueConstraints = @UniqueConstraint(
+        name="uk_video_link", columnNames = {"link"}
+    )
+)
+@DynamicInsert
+@Builder
+public class Video {
+    @Id
+    @GeneratedValue(strategy=GenerationType.UUID)
+    @Column(name="id")
+    private UUID id;
+
+    @Column(nullable=false)
+    private String title;
+    
+    @Column(nullable=false)
+    @ColumnDefault(value="")
+    private String description;
+
+    @Column(unique=true, nullable=false)
+    private String link;
+
+    @Column(nullable=false)
+    @ColumnDefault(value="0")
+    private Integer likes;
+
+    @Column(nullable=false)
+    @ColumnDefault(value="0")
+    private Integer dislikes;
+
+    @ManyToOne(targetEntity=User.class)
+    @JoinColumn(name="user_id", nullable=false)
+    private User user;
+}
