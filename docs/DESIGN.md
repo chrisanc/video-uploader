@@ -11,6 +11,9 @@ YouTube is often a understimated system because the simplicity it offers makes i
 - [**Definition of entities**](#definition-of-entities)
 
 - [**Learning notes**](#learning-notes)
+    - [**Repositories**](#repositories)
+    - [**Service method configuration**](#service-method-configuration)
+    - [**Endpoint design**](#endpoint-design)
 
 
 ## Definition of entities
@@ -67,3 +70,23 @@ We are using `Repository<T, ID>` instead of `JpaRepository<T, ID>` because we'll
 *Note: The method signing on the interfaces must be equal to any method on the `CrudRepository`, `JpaRepository`, etc... or it won't work.*
 
 This is very useful to reduce loads on the real Spring instances and avoid layer 8 mistakes when writing code. We make sure of just exposing what should be exposed.
+
+
+### Service method configuration
+
+One of my biggest doubts while implementing each function was on which repository/service do I write the functions when two or more entities work together.
+
+A real example would be when I was implementing the `/users/{id}/videos` endpoint, which is related to two different entities. I solved this by creating a mental rule: I must write it down on the entity I'm returning (Video, in this case) but making both services work together (if needed).
+
+
+### Endpoint design
+
+The rules I defined for the API design were based on the RESTful standard:
+
+- *Every endpoint must be a noun*: There shouldn't be `/user` but `/users`, for example.
+
+- *Every endpoint must be maximum of depth 2*: A valid endpoint would be `/users/{id}/movies` but `/users/{id}/movies/{movieId}/reviews/{reviewId}`. If you want the reviews, it would be better to expose a single endpoint `/reviews/{id}` and filter by query params.
+
+- *Use of *kebab-case* in minus*
+
+If a given value changes which entity you look at, it must be a *PathVariable*. On the other hand, if it's optional, combinable or a search/pagination criteria it must be a *QueryParam*.
