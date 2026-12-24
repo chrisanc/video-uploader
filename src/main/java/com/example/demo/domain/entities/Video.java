@@ -16,17 +16,20 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.Builder;
+import lombok.Data;
 
 @Entity(name="Video")
 @Table(name="video", check = {
         @CheckConstraint(name="likes_min", constraint="likes >= 0"),
-        @CheckConstraint(name="dislikes_min", constraint="dislikes >= 0")
+        @CheckConstraint(name="dislikes_min", constraint="dislikes >= 0"),
+        @CheckConstraint(name="views_min", constraint = "views >= 0")
     }, uniqueConstraints = @UniqueConstraint(
         name="uk_video_link", columnNames = {"link"}
     )
 )
 @DynamicInsert
 @Builder
+@Data
 public class Video {
     @Id
     @GeneratedValue(strategy=GenerationType.UUID)
@@ -42,6 +45,10 @@ public class Video {
 
     @Column(unique=true, nullable=false)
     private String link;
+
+    @Column(nullable = false)
+    @ColumnDefault(value="0")
+    private Integer views;
 
     @Column(nullable=false)
     @ColumnDefault(value="0")

@@ -16,6 +16,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.Builder;
+import lombok.Data;
 
 @Entity(name = "User")
 @Table(name = "users", uniqueConstraints = {
@@ -24,6 +25,7 @@ import lombok.Builder;
 })
 @DynamicInsert
 @Builder
+@Data
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -1,6 +1,6 @@
-package com.example.demo.domain.dto;
+package com.example.demo.domain.dto.response;
 
-public interface UserDto {
+public interface UserResponse {
     String getUsername();
     String getName();
     Integer getSubscribers();
