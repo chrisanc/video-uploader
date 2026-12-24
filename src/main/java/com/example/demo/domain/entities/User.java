@@ -12,6 +12,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -20,9 +21,14 @@ import lombok.Data;
 
 @Entity(name = "User")
 @Table(name = "users", uniqueConstraints = {
-    @UniqueConstraint(name="uk_user_email", columnNames = {"email"}),
-    @UniqueConstraint(name="uk_user_uname", columnNames = {"username"})
-})
+        @UniqueConstraint(name="uq_users_email", columnNames = {"email"}),
+        @UniqueConstraint(name="uq_users_uname", columnNames = {"username"})
+    },
+    indexes = {
+        @Index(name="idx_users_email", columnList = "email"),
+        @Index(name="idx_users_username", columnList = "username")
+    }
+)
 @DynamicInsert
 @Builder
 @Data

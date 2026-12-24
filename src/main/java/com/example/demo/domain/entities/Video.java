@@ -20,9 +20,9 @@ import lombok.Data;
 
 @Entity(name="Video")
 @Table(name="video", check = {
-        @CheckConstraint(name="likes_min", constraint="likes >= 0"),
-        @CheckConstraint(name="dislikes_min", constraint="dislikes >= 0"),
-        @CheckConstraint(name="views_min", constraint = "views >= 0")
+        @CheckConstraint(name="chk_users_likes_positive", constraint="likes >= 0"),
+        @CheckConstraint(name="chk_users_dislikes_positive", constraint="dislikes >= 0"),
+        @CheckConstraint(name="chk_users_views_positive", constraint = "views >= 0")
     }, uniqueConstraints = @UniqueConstraint(
         name="uk_video_link", columnNames = {"link"}
     )
