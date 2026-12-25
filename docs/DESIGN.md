@@ -14,6 +14,7 @@ YouTube is often a understimated system because the simplicity it offers makes i
     - [**Repositories**](#repositories)
     - [**Service method configuration**](#service-method-configuration)
     - [**Endpoint design**](#endpoint-design)
+    - [**Exception handling**](#exception-handling)
 
 
 ## Definition of entities
@@ -93,3 +94,34 @@ The rules I defined for the API design were based on the RESTful standard:
 If a given value changes which entity you look at, it must be a *PathVariable*. On the other hand, if it's optional, combinable or a search/pagination criteria it must be a *QueryParam*.
 
 Also, we are using `ResponseEntity<T>` as a default for responses, as it's cleaner to work with and set up HTTP codes and customizations instead of working with `HttpServletResponse`.
+
+
+### Exception handling
+
+To successfully handle the exceptions without having a mess, we'll centralize their management.
+
+The annotation `@RestControllerAdvice` allows us to define methods to handle exceptions (a *global exception handler*) via `@ExceptionHandler`.
+
+```java
+@RestControllerAdvice
+public class ControllerExceptionHandler {
+  @ExceptionHandler(value = {ResourceNotFoundException.class, CertainException.class})
+  @ResponseStatus(value = HttpStatus.NOT_FOUND)
+  public ErrorMessage resourceNotFoundException(ResourceNotFoundException ex, WebRequest request) {
+    ErrorMessage message = new ErrorMessage(
+        status,
+        date,
+        ex.getMessage(),
+        description);
+    
+    return message;
+  }
+}
+```
+*Source: https://www.bezkoder.com/spring-boot-restcontrolleradvice/*
+
+On each method, we define which thrown exception this will intercept to define the global behaviour we need.
+
+The standard is for this methods to return `ProblemDetail` as it is very customizable.
+
+Also, the annotation `@ResponseStatus` forces us to details which HTTP code is the one this exception corresponds.
