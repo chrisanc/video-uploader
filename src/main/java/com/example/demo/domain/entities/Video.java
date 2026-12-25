@@ -40,23 +40,27 @@ public class Video {
     private String title;
     
     @Column(nullable=false)
-    @ColumnDefault(value="")
-    private String description;
+    @ColumnDefault(value="''")
+    @Builder.Default
+    private String description = new String();
 
     @Column(unique=true, nullable=false)
     private String link;
 
     @Column(nullable = false)
     @ColumnDefault(value="0")
-    private Integer views;
+    @Builder.Default
+    private Integer views = 0;
 
     @Column(nullable=false)
     @ColumnDefault(value="0")
-    private Integer likes;
+    @Builder.Default
+    private Integer likes = 0;
 
     @Column(nullable=false)
     @ColumnDefault(value="0")
-    private Integer dislikes;
+    @Builder.Default
+    private Integer dislikes = 0;
 
     @ManyToOne(targetEntity=User.class)
     @JoinColumn(name="user_id", nullable=false)

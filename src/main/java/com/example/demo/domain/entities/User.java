@@ -52,7 +52,8 @@ public class User {
         constraint="subscribers >= 0"
     ), nullable=false)
     @ColumnDefault(value="0")
-    private Integer subscribers;
+    @Builder.Default
+    private Integer subscribers = 0;
 
     @Column(
         name="total_videos", nullable=false, check= @CheckConstraint(
@@ -61,7 +62,8 @@ public class User {
         )
     )
     @ColumnDefault(value="0")
-    private Integer totalVideos;
+    @Builder.Default
+    private Integer totalVideos = 0;
 
     @OneToMany(mappedBy="user")
     private List<Video> videos;
