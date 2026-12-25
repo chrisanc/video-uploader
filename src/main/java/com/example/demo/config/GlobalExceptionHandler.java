@@ -5,7 +5,8 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.example.demo.domain.exceptions.InvalidEmailException;
+import com.example.demo.domain.exceptions.base.DuplicateResourceException;
+import com.example.demo.domain.exceptions.base.InvalidResourceException;
 import com.example.demo.domain.exceptions.base.ResourceNotFoundException;
 
 @RestControllerAdvice
@@ -20,13 +21,22 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(value = InvalidEmailException.class)
-    public ProblemDetail invalidEmail(InvalidEmailException e) {
+    @ExceptionHandler(value = InvalidResourceException.class)
+    public ProblemDetail invalidEmail(InvalidResourceException e) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
             HttpStatus.CONFLICT,
             e.getMessage()
         );
 
+        return problem;
+    }
+
+    @ExceptionHandler(value = DuplicateResourceException.class)
+    public ProblemDetail duplicateResource(DuplicateResourceException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.CONFLICT,
+            e.getMessage()
+        );
         return problem;
     }
 }
