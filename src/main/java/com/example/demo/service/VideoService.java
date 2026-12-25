@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.domain.dto.response.VideoResponse;
 import com.example.demo.domain.repositories.VideoRepository;
@@ -16,6 +17,7 @@ public class VideoService {
         this.videoRepository = videoRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<VideoResponse> findMoviesByUserId(UUID userId) {
         return this.videoRepository.findVideosByUserId(userId);
     }

@@ -17,7 +17,7 @@ import com.example.demo.domain.dto.response.VideoResponse;
 import com.example.demo.service.UserService;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/api/users")
 public class UserController {
     private UserService userService;
 
@@ -37,6 +37,6 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> findUserById(@PathVariable UUID id) {
-        return ResponseEntity.of(this.userService.findUserById(id));
+        return ResponseEntity.ok(this.userService.findUserById(id));
     }
 }
