@@ -40,6 +40,7 @@ The entities we'll use to define the system will be:
     <tr><td>link</td><td><b>text</td></tr>
     <tr><td>likes</td><td><b>uint</td></tr>
     <tr><td>dislikes</td><td><b>uint</td></tr>
+    <tr><td>views</td><td><b>uint</td></tr>
     <tr><td>user_id</td><td><b>text</td></tr>
     </table>
 

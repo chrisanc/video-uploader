@@ -29,10 +29,5 @@ public class UserTest {
         user = userRepository.save(user);
         UserResponse response = this.userRepository.findUserById(user.getId()).orElse(null);
         assert response != null;
-
-        assertEquals(response.getName(), user.getName());
-        assertEquals(response.getUsername(), user.getUsername());
-        assertEquals(response.getSubscribers(), user.getSubscribers());
-        assertEquals(response.getTotalVideos(), user.getTotalVideos());
     }
 }

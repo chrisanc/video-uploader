@@ -6,9 +6,12 @@ import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.demo.domain.dto.request.CreateUserRequest;
 import com.example.demo.domain.dto.response.UserResponse;
 import com.example.demo.domain.dto.response.VideoResponse;
 import com.example.demo.service.UserService;
@@ -22,6 +25,11 @@ public class UserController {
         this.userService = userService;
     }
 
+    @PostMapping
+    public ResponseEntity<UserResponse> save(@RequestBody CreateUserRequest request) {
+        return ResponseEntity.ok(this.userService.save(request));
+    }
+
     @GetMapping("/{id}/movies")
     public ResponseEntity<List<VideoResponse>> findMoviesByUserId(@PathVariable UUID id) {
         return ResponseEntity.ok(this.userService.findMoviesByUserId(id));
@@ -29,6 +37,6 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> findUserById(@PathVariable UUID id) {
-        return ResponseEntity.of(this.userService.getUserById(id));
+        return ResponseEntity.of(this.userService.findUserById(id));
     }
 }
