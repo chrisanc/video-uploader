@@ -90,3 +90,5 @@ The rules I defined for the API design were based on the RESTful standard:
 - *Use of *kebab-case* in minus*
 
 If a given value changes which entity you look at, it must be a *PathVariable*. On the other hand, if it's optional, combinable or a search/pagination criteria it must be a *QueryParam*.
+
+Also, we are using `ResponseEntity<T>` as a default for responses, as it's cleaner to work with and set up HTTP codes and customizations instead of working with `HttpServletResponse`.
