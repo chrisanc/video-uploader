@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.domain.dto.response.VideoResponse;
+import com.example.demo.domain.exceptions.VideoNotFoundException;
 import com.example.demo.domain.repositories.VideoRepository;
 
 @Service
@@ -20,5 +21,12 @@ public class VideoService {
     @Transactional(readOnly = true)
     public List<VideoResponse> findVideosByUserId(UUID userId) {
         return this.videoRepository.findVideosByUserId(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public VideoResponse findVideoById(UUID id) {
+        return this.videoRepository.findVideoById(id).orElseThrow(
+            () -> new VideoNotFoundException(id)
+        );
     }
 }
