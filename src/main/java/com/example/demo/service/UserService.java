@@ -48,7 +48,7 @@ public class UserService {
         );
     }
 
-    public List<VideoResponse> findMoviesByUserId(UUID userId) {
-        return this.videoService.findMoviesByUserId(userId);
+    public List<VideoResponse> findVideosByUserId(UUID userId) {
+        return this.videoService.findVideosByUserId(userId);
     }
 }

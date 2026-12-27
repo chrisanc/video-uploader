@@ -30,9 +30,9 @@ public class UserController {
         return ResponseEntity.ok(this.userService.save(request));
     }
 
-    @GetMapping("/{id}/movies")
-    public ResponseEntity<List<VideoResponse>> findMoviesByUserId(@PathVariable UUID id) {
-        return ResponseEntity.ok(this.userService.findMoviesByUserId(id));
+    @GetMapping("/{id}/videos")
+    public ResponseEntity<List<VideoResponse>> findVideosByUserId(@PathVariable UUID id) {
+        return ResponseEntity.ok(this.userService.findVideosByUserId(id));
     }
 
     @GetMapping("/{id}")
