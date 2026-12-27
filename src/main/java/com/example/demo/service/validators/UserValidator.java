@@ -8,6 +8,7 @@ import com.example.demo.domain.dto.request.CreateUserRequest;
 import com.example.demo.domain.exceptions.DuplicateEmailException;
 import com.example.demo.domain.exceptions.DuplicateUsernameException;
 import com.example.demo.domain.exceptions.InvalidEmailException;
+import com.example.demo.domain.exceptions.InvalidUsernameException;
 import com.example.demo.domain.exceptions.base.InvalidResourceException;
 import com.example.demo.domain.repositories.UserRepository;
 
@@ -15,6 +16,7 @@ import com.example.demo.domain.repositories.UserRepository;
 public class UserValidator {
     private final UserRepository userRepository;
     private final Pattern emailPattern = Pattern.compile("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    private final Pattern usernamePattern = Pattern.compile("^[a-zA-Z]+{a-zA-Z0-9}{4,}$");
 
     public UserValidator(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -26,6 +28,9 @@ public class UserValidator {
         }
         if (!this.validEmail(request.getEmail())) {
             throw new InvalidEmailException(request.getEmail());
+        }
+        if (!this.validUsername(request.getUsername())) {
+            throw new InvalidUsernameException(request.getUsername());
         }
         if (this.usernameExists(request.getUsername())) {
             throw new DuplicateUsernameException(request.getUsername());
@@ -43,5 +48,9 @@ public class UserValidator {
 
     private boolean validEmail(String email) {
         return this.emailPattern.matcher(email).matches();
+    }
+
+    private boolean validUsername(String username) {
+        return this.usernamePattern.matcher(username).matches();
     }
 }
