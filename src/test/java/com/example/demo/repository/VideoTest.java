@@ -1,5 +1,8 @@
 package com.example.demo.repository;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -52,6 +55,7 @@ public class VideoTest {
 
     @Test
     public void testGetUserVideos() {
+        final int EXPECTED_LENGTH = 10;
         User user = User
             .builder()
             .email("chrisemail@gmail.com")
@@ -61,20 +65,33 @@ public class VideoTest {
             .totalVideos(5)
             .build();
         user = this.userRepository.save(user);
-        Video video = Video
-            .builder()
-            .title("My first video ever")
-            .description("Follow me :)")
-            .link("amazons3.link.com")
-            .views(13)
-            .likes(11)
-            .dislikes(2)
-            .user(user)
-            .build();
-        video = this.videoRepository.save(video);
+        for (int i = 0; i < 15; i++) {
+            Video video = Video
+                .builder()
+                .title("My first video ever")
+                .description("Follow me :)")
+                .link(String.format("amazons3-%d.link.com", i))
+                .views(13)
+                .likes(11)
+                .dislikes(2)
+                .user(user)
+                .build();
+            this.videoRepository.save(video);
+        }
 
-        List<VideoResponse> videos = this.videoRepository.findVideosByUserId(user.getId());
+        List<VideoResponse> response = this.videoRepository.findVideosByUserId(user.getId(), null, null);
+        System.out.println(response.size());
+        assertEquals(response.size(), EXPECTED_LENGTH);
+        for (VideoResponse r : response) {
+            System.out.println(r.getCreatedAt());
+        }
 
-        videos.forEach(v -> System.out.println(v.getTitle()));
+        System.out.println("\n\n");
+        response = this.videoRepository.findVideosByUserId(user.getId(), response.getLast().getId(), response.getLast().getCreatedAt());
+        System.out.println(response.size());
+
+        for (VideoResponse r : response) {
+            System.out.println(r.getCreatedAt());
+        }
     }
 }

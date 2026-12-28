@@ -16,7 +16,7 @@ import com.example.demo.domain.repositories.UserRepository;
 public class UserValidator {
     private final UserRepository userRepository;
     private final Pattern emailPattern = Pattern.compile("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
-    private final Pattern usernamePattern = Pattern.compile("^[a-zA-Z]+{a-zA-Z0-9}{4,}$");
+    private final Pattern usernamePattern = Pattern.compile("^[a-zA-Z]+[a-zA-Z0-9]{4,}$");
 
     public UserValidator(UserRepository userRepository) {
         this.userRepository = userRepository;

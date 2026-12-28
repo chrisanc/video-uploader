@@ -125,3 +125,14 @@ On each method, we define which thrown exception this will intercept to define t
 The standard is for this methods to return `ProblemDetail` as it is very customizable.
 
 Also, the annotation `@ResponseStatus` forces us to details which HTTP code is the one this exception corresponds.
+
+
+### UUIDv4 usage and why
+
+As you know, every endpoint returning a List must be controlled on the quantity of elements it contains so our application doesn't explode. For this, I used *cursor pagination*.
+
+But there was a problem: *cursor pagination* only works on sorteable, unique values and the `UUIDv4` is just a random number. There was two possible solutions I came with:
+
+- **UUIDv7**: This new UUID version adds a timestamp on its value, making it enough for the pagination. The problem was with my testing module, as it uses H2 (which doesn't have the support/syntax for `UUIDv7`) and not Postgres 18.
+
+- **UUIDv4 and `createdAt` field**: This solution was the best one. It adds the `createdAt` field to the entity so it already contains an unique value to which we can perform the pagination but it has a slight problem: more than one registry can contain the same value there so the pagination WON'T work at all. To solve this efficiently, I defined a *tiebreaker* with a *compound cursor* using `createdAt` and `id` (indexing them as well for performance).

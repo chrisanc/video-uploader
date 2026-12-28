@@ -20,7 +20,7 @@ public class VideoService {
 
     @Transactional(readOnly = true)
     public List<VideoResponse> findVideosByUserId(UUID userId) {
-        return this.videoRepository.findVideosByUserId(userId);
+        return this.videoRepository.findVideosByUserId(userId, null, null);
     }
 
     @Transactional(readOnly = true)

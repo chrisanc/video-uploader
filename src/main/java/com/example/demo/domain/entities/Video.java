@@ -1,5 +1,6 @@
 package com.example.demo.domain.entities;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import org.hibernate.annotations.ColumnDefault;
@@ -11,6 +12,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -25,7 +27,14 @@ import lombok.Data;
         @CheckConstraint(name="chk_users_views_positive", constraint = "views >= 0")
     }, uniqueConstraints = @UniqueConstraint(
         name="uk_video_link", columnNames = {"link"}
-    )
+    ),
+    indexes = {
+        @Index(
+            name = "idx_users_video_created_at",
+            columnList = "created_at DESC, id DESC",
+            unique = false
+        )
+    }
 )
 @DynamicInsert
 @Builder
@@ -46,6 +55,10 @@ public class Video {
 
     @Column(unique=true, nullable=false)
     private String link;
+
+    @Builder.Default
+    @Column(name = "created_at", updatable = false, nullable = false)
+    private Instant createdAt = Instant.now();
 
     @Column(nullable = false)
     @ColumnDefault(value="0")
