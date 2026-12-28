@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -48,7 +49,7 @@ public class UserService {
         );
     }
 
-    public List<VideoResponse> findVideosByUserId(UUID userId) {
-        return this.videoService.findVideosByUserId(userId);
+    public List<VideoResponse> findVideosByUserId(UUID userId, UUID cursorId, Instant cursorCreatedAt) {
+        return this.videoService.findVideosByUserId(userId, cursorId, cursorCreatedAt);
     }
 }

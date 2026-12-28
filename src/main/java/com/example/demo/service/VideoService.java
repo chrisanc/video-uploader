@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,8 +20,8 @@ public class VideoService {
     }
 
     @Transactional(readOnly = true)
-    public List<VideoResponse> findVideosByUserId(UUID userId) {
-        return this.videoRepository.findVideosByUserId(userId, null, null);
+    public List<VideoResponse> findVideosByUserId(UUID userId, UUID cursorId, Instant cursorCreatedAt) {
+        return this.videoRepository.findVideosByUserId(userId, cursorId, cursorCreatedAt);
     }
 
     @Transactional(readOnly = true)
