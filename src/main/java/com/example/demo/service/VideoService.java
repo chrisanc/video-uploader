@@ -18,22 +18,26 @@ import com.example.demo.domain.repositories.VideoRepository;
 public class VideoService {
     private VideoRepository videoRepository;
     private UserLookupService userLookupService;
+    private AwsService awsService;
 
-    public VideoService(VideoRepository videoRepository, UserLookupService userLookupService) {
+    public VideoService(VideoRepository videoRepository, UserLookupService userLookupService, AwsService awsService) {
         this.videoRepository = videoRepository;
         this.userLookupService = userLookupService;
+        this.awsService = awsService;
     }
 
     @Transactional
     public VideoResponse save(CreateVideoRequest request) {
         User user = this.userLookupService.getReferenceById(request.getUserId());
+        String link = this.awsService.toS3(request.getFile());
+
         return VideoResponse.from(
             this.videoRepository.save(
                 Video
                 .builder()
                 .title(request.getTitle())
                 .description(request.getDescription())
-                .link("")
+                .link(link)
                 .user(user)
                 .build()
             )

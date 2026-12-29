@@ -143,3 +143,42 @@ But there was a problem: *cursor pagination* only works on sorteable, unique val
 While working on the base `save` method for the `Video` entity, I came across a problem: I didn't had an empty constructor defined. This is a problem because, wehn overriding the default empty constructor, then I must explicitely define one for JPA to work. I solved this by adding the `AllArgsConstructor` and `NoArgsConstructor` annotations.
 
 When I finally added them, I wondered about their encapsulation levels and their safety on the code because their default is `public` and that's a severe code safety problem as anyone could freely instanciate my entities the way they wanted. So, to avoid this, I encapsulated them as `protected` methods, so the only way to instanciate my objects is with the `Builders`.
+
+
+### Configuration class and beans
+
+While working on the S3 bucket definition and instanciation I came across multiple doubts, but the most interesting one was about the `@Configuration` and `@Bean` annotations, as I wanted to fully understand how this works behind the magic annotation.
+
+The `@Configuration` defines the annotated class contains beans the IoC (ApplicationContext) must manage itself. Spring executes all the `@Bean` annotated methods and saves the instance on the container (as a singleton by default) to inject it when requested.
+
+```java
+@Configuration
+public class AppConfig {
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(12);
+    }
+
+    @Bean
+    public Clock systemClock() {
+        return Clock.systemUTC();
+    }
+}
+```
+
+And, on the services/components:
+
+```java
+@Service
+public class Service {
+    private final PasswordEncoder passwordEncoder;
+
+    public Service(PasswordEncoder passwordEncoder) {
+        this.passwordEncoder = passwordEncoder;
+    }
+}
+```
+
+This results great for configuration definition, where you need to centralize this logics and run them once.
+
+There's more useful complementary annotations such as `@Profile` or `@Primary`, but I won't write this down yet. 
