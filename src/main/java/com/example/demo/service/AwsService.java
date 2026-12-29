@@ -1,9 +1,13 @@
 package com.example.demo.service;
 
+import java.io.IOException;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.ObjectCannedACL;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 @Service
@@ -15,12 +19,22 @@ public class AwsService {
     }
 
     public String toS3(MultipartFile file) {
+        String key = String.format("videos/%s", file.getOriginalFilename());
         PutObjectRequest request = PutObjectRequest
             .builder()
             .bucket("video-uploader")
-            .key(String.format("videos/%s", file.getOriginalFilename()))
+            .key(key)
             .contentType(file.getContentType())
+            .acl(ObjectCannedACL.PUBLIC_READ)
             .build();
-        return "";
+        try {
+            this.s3Client.putObject(request, RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
+        } catch (IOException e) {
+            throw new RuntimeException(String.format("Error uploading the file %s", file.getOriginalFilename()));
+        }
+        
+        return this.s3Client.utilities().getUrl(
+            r -> r.bucket("videouploader").key(key)
+        ).toExternalForm();
     }
 }
