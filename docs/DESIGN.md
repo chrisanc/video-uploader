@@ -136,3 +136,10 @@ But there was a problem: *cursor pagination* only works on sorteable, unique val
 - **UUIDv7**: This new UUID version adds a timestamp on its value, making it enough for the pagination. The problem was with my testing module, as it uses H2 (which doesn't have the support/syntax for `UUIDv7`) and not Postgres 18.
 
 - **UUIDv4 and `createdAt` field**: This solution was the best one. It adds the `createdAt` field to the entity so it already contains an unique value to which we can perform the pagination but it has a slight problem: more than one registry can contain the same value there so the pagination WON'T work at all. To solve this efficiently, I defined a *tiebreaker* with a *compound cursor* using `createdAt` and `id` (indexing them as well for performance).
+
+
+### Constructor encapsulation level
+
+While working on the base `save` method for the `Video` entity, I came across a problem: I didn't had an empty constructor defined. This is a problem because, wehn overriding the default empty constructor, then I must explicitely define one for JPA to work. I solved this by adding the `AllArgsConstructor` and `NoArgsConstructor` annotations.
+
+When I finally added them, I wondered about their encapsulation levels and their safety on the code because their default is `public` and that's a severe code safety problem as anyone could freely instanciate my entities the way they wanted. So, to avoid this, I encapsulated them as `protected` methods, so the only way to instanciate my objects is with the `Builders`.
