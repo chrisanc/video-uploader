@@ -2,26 +2,32 @@ package com.example.demo.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 
+import com.example.demo.domain.dto.request.CreateVideoRequest;
 import com.example.demo.domain.dto.response.VideoResponse;
 import com.example.demo.domain.entities.User;
 import com.example.demo.domain.entities.Video;
 import com.example.demo.domain.repositories.UserRepository;
 import com.example.demo.domain.repositories.VideoRepository;
+import com.example.demo.service.VideoService;
 
-@DataJpaTest
+@SpringBootTest
 public class VideoTest {
     @Autowired
     private UserRepository userRepository;
 
     @Autowired
     private VideoRepository videoRepository;
+
+    @Autowired
+    private VideoService videoService;
 
     @Test
     public void testVideo() {
@@ -93,5 +99,28 @@ public class VideoTest {
         for (VideoResponse r : response) {
             System.out.println(r.getCreatedAt());
         }
+    }
+
+
+    @Test
+    public void testSaveVideo() {
+        User user = User
+            .builder()
+            .email("chrisemail@gmail.com")
+            .username("mcboi")
+            .name("chris sanchez")
+            .subscribers(130)
+            .totalVideos(5)
+            .build();
+        user = this.userRepository.save(user);
+
+        this.videoService.save(
+            CreateVideoRequest
+            .builder()
+            .title("Magic adventures")
+            .description("Adventures with my friends (chapter 1)")
+            .userId(user.getId())
+            .build()
+        );
     }
 }

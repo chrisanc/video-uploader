@@ -19,12 +19,12 @@ import com.example.demo.domain.exceptions.UserNotFoundException;
 public class UserService {
     private final UserRepository userRepository;
     private final UserValidator userValidator;
-    private final VideoService videoService;
+    private final UserLookupService userLookupService;
 
-    public UserService(UserRepository userRepository, UserValidator userValidator, VideoService videoService) {
+    public UserService(UserRepository userRepository, UserValidator userValidator, UserLookupService userLookupService) {
         this.userRepository = userRepository;
         this.userValidator = userValidator;
-        this.videoService = videoService;
+        this.userLookupService = userLookupService;
     }
 
     @Transactional
@@ -50,6 +50,6 @@ public class UserService {
     }
 
     public List<VideoResponse> findVideosByUserId(UUID userId, UUID cursorId, Instant cursorCreatedAt) {
-        return this.videoService.findVideosByUserId(userId, cursorId, cursorCreatedAt);
+        return this.userLookupService.findVideosByUserId(userId, cursorId, cursorCreatedAt);
     }
 }

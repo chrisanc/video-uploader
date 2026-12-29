@@ -22,8 +22,6 @@ public class UserTest {
             .email("chrisemail@gmail.com")
             .username("mcboi")
             .name("chris sanchez")
-            .subscribers(130)
-            .totalVideos(5)
             .build();
         
         user = userRepository.save(user);

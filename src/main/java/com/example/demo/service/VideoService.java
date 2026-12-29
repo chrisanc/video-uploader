@@ -7,16 +7,37 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.demo.domain.dto.request.CreateVideoRequest;
 import com.example.demo.domain.dto.response.VideoResponse;
+import com.example.demo.domain.entities.User;
+import com.example.demo.domain.entities.Video;
 import com.example.demo.domain.exceptions.VideoNotFoundException;
 import com.example.demo.domain.repositories.VideoRepository;
 
 @Service
 public class VideoService {
     private VideoRepository videoRepository;
+    private UserLookupService userLookupService;
 
-    public VideoService(VideoRepository videoRepository) {
+    public VideoService(VideoRepository videoRepository, UserLookupService userLookupService) {
         this.videoRepository = videoRepository;
+        this.userLookupService = userLookupService;
+    }
+
+    @Transactional
+    public VideoResponse save(CreateVideoRequest request) {
+        User user = this.userLookupService.getReferenceById(request.getUserId());
+        return VideoResponse.from(
+            this.videoRepository.save(
+                Video
+                .builder()
+                .title(request.getTitle())
+                .description(request.getDescription())
+                .link("")
+                .user(user)
+                .build()
+            )
+        );
     }
 
     @Transactional(readOnly = true)

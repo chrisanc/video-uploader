@@ -11,4 +11,5 @@ public interface UserRepository extends BaseRepository<User, UUID> {
     boolean existsByEmailIgnoreCase(String email);
     boolean existsByUsernameIgnoreCase(String username);
     Optional<UserResponse> findUserById(UUID id);
+    User getReferenceById(UUID id);
 }
