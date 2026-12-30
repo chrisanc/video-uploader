@@ -1,5 +1,7 @@
 package com.example.demo;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -18,6 +20,6 @@ public class AwsTests {
             "file", "clip.mp4", "video/mp4", "video content".getBytes()
         );
 
-        System.out.println(this.awsService.toS3(file));
+        assertDoesNotThrow(() ->this.awsService.toS3(file));
     }
 }
