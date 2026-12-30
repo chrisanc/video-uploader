@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.demo.domain.dto.request.CreateVideoRequest;
 import com.example.demo.domain.dto.response.VideoResponse;
@@ -120,6 +122,14 @@ public class VideoTest {
             .title("Magic adventures")
             .description("Adventures with my friends (chapter 1)")
             .userId(user.getId())
+            .file(
+                new MockMultipartFile(
+                    "file",
+                    "video.mp4",
+                    "video/mp4",
+                    "sdalsjdjalksdjaklodjaklsdjlaksd".getBytes()
+                )
+            )
             .build()
         );
     }

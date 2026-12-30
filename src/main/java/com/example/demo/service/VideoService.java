@@ -37,8 +37,8 @@ public class VideoService {
                 .builder()
                 .title(request.getTitle())
                 .description(request.getDescription())
-                .link(link)
                 .user(user)
+                .link(link)
                 .build()
             )
         );

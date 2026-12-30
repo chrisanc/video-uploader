@@ -23,13 +23,12 @@ public class AwsService {
     }
 
     public String toS3(MultipartFile file) {
-        String key = String.format("videos/%s-%d", file.getOriginalFilename(), UUID.randomUUID());
+        String key = String.format("videos/%s-%s", file.getOriginalFilename(), UUID.randomUUID());
         PutObjectRequest request = PutObjectRequest
             .builder()
             .bucket(bucketName)
             .key(key)
             .contentType(file.getContentType())
-            .acl(ObjectCannedACL.PUBLIC_READ)
             .build();
         try {
             this.s3Client.putObject(request, RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
