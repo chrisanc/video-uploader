@@ -1,5 +1,6 @@
 services:
   database:
+    container_name: psql-db
     image: postgres:15.20
     secrets:
       - db_name
@@ -19,6 +20,7 @@ services:
       - pgdata:/var/lib/postgresql/data
   
   backend:
+    container_name: spring-backend
     build:
       context: .
       dockerfile: Dockerfile
@@ -38,6 +40,7 @@ services:
         condition: service_healthy
 
   localstack:
+    container_name: localstack-container
     secrets:
       - localstack_auth_token
     image: localstack/localstack-pro
@@ -51,8 +54,10 @@ services:
     volumes:
       - "./volume:/var/lib/localstack"
       - "/var/run/docker.sock:/var/run/docker.sock"
+      - "./scripts/localstack/init:/etc/localstack/init/ready.d"
   
   tests:
+    container_name: testing-container
     build:
       context: .
       dockerfile: Dockerfile.test
