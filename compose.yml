@@ -35,6 +35,18 @@ services:
       database:
         condition: service_healthy
   
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    secrets:
+      - aws_endpoint_url
+      - aws_access_key_id
+      - aws_secret_access_key
+      - aws_s3_bucket_name
+    volumes:
+      - gradle_cache:/home/gradle/.gradle
+  
 secrets:
   db_url:
     file: .secrets/spring.datasource.url
@@ -55,3 +67,4 @@ secrets:
   
 volumes:
   pgdata:
+  gradle_cache:
