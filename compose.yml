@@ -34,6 +34,21 @@ services:
     depends_on:
       database:
         condition: service_healthy
+
+  localstack:
+    secrets:
+      - localstack_auth_token
+    image: localstack/localstack-pro
+    ports:
+      - "127.0.0.1:4566:4566"
+      - "127.0.0.1:4510-4559:4510-4559"
+      - "127.0.0.1:443:443"
+    entrypoint: >
+      sh -c "export LOCALSTACK_AUTH_TOKEN=$$(cat /run/secrets/localstack_auth_token) &&
+             exec /usr/local/bin/docker-entrypoint.sh localstack infra start"
+    volumes:
+      - "./volume:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
   
   tests:
     build:
@@ -64,6 +79,8 @@ secrets:
     file: .secrets/aws.secret.access.key
   aws_s3_bucket_name:
     file: .secrets/aws.s3.bucket-name
+  localstack_auth_token:
+    file: .secrets/localstack.auth.token
   
 volumes:
   pgdata:
