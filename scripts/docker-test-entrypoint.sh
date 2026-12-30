@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-. base.sh
+. /app/base.sh
 
 load_secret AWS_ENDPOINT_URL /run/secrets/aws_endpoint_url
 load_secret AWS_ACCESS_KEY_ID /run/secrets/aws_access_key_id

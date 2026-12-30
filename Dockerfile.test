@@ -1,7 +1,9 @@
 FROM gradle:9.9.4-jdk21
+WORKDIR /app
 # Copy the files
 COPY . .
-RUN mv scripts/base.sh .
-RUN mv scripts/docker-test-entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-ENTRYPOINT ["/entrypoint.sh"]
+RUN mv scripts/base.sh /app/base.sh
+RUN chmod +x /app/base.sh
+RUN mv scripts/docker-test-entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+ENTRYPOINT ["/app/entrypoint.sh"]

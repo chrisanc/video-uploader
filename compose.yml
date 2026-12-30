@@ -34,6 +34,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      localstack:
+        condition: service_healthy
 
   localstack:
     secrets:
@@ -61,6 +63,8 @@ services:
       - aws_s3_bucket_name
     volumes:
       - gradle_cache:/home/gradle/.gradle
+    depends_on:
+      - localstack
   
 secrets:
   db_url:

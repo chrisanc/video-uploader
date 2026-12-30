@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-. base.sh
+. /app/base.sh
 
 load_secret SPRING_DATASOURCE_URL /run/secrets/db_url
 load_secret SPRING_DATASOURCE_USERNAME /run/secrets/db_user
