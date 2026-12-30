@@ -39,3 +39,5 @@ out/
 application.properties
 
 .secrets
+
+volume/
