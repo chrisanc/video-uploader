@@ -1,10 +1,7 @@
 #!/bin/sh
 set -eu
 
-load_secret() {
-    IFS= read -r val < "$2" || [ -n "$val" ]
-    export "$1=$val"
-}
+. base.sh
 
 load_secret SPRING_DATASOURCE_URL /run/secrets/db_url
 load_secret SPRING_DATASOURCE_USERNAME /run/secrets/db_user
