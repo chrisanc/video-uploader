@@ -1,0 +1,57 @@
+services:
+  database:
+    image: postgres:15.20
+    secrets:
+      - db_name
+      - db_user
+      - db_pwd
+    environment:
+      - POSTGRES_DB_FILE=/run/secrets/db_name
+      - POSTGRES_USER_FILE=/run/secrets/db_user
+      - POSTGRES_PASSWORD_FILE=/run/secrets/db_pwd
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U $$(cat /run/secrets/db_user) -d $$(cat /run/secrets/db_name)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mytube:latest
+    secrets:
+      - db_url
+      - db_user
+      - db_pwd
+      - aws_endpoint_url
+      - aws_access_key_id
+      - aws_secret_access_key
+      - aws_s3_bucket_name
+    depends_on:
+      database:
+        condition: service_healthy
+  
+secrets:
+  db_url:
+    file: .secrets/spring.datasource.url
+  db_user:
+    file: .secrets/spring.datasource.username
+  db_pwd:
+    file: .secrets/spring.datasource.password
+  db_name:
+    file: .secrets/datasource.name
+  aws_endpoint_url:
+    file: .secrets/aws.endpoint.url
+  aws_access_key_id:
+    file: .secrets/aws.access.key.id
+  aws_secret_access_key:
+    file: .secrets/aws.secret.access.key
+  aws_s3_bucket_name:
+    file: .secrets/aws.s3.bucket-name
+  
+volumes:
+  pgdata:
