@@ -10,11 +10,19 @@ YouTube is often a understimated system because the simplicity it offers makes i
 
 - [**Definition of entities**](#definition-of-entities)
 
+- [**Docker strategy**](#docker-strategy)
+    - [**Services**](#services)
+    - [**Multistage building**](#multistage-building)
+    - [**Secrets**](#docker-secrets)
+
 - [**Learning notes**](#learning-notes)
     - [**Repositories**](#repositories)
     - [**Service method configuration**](#service-method-configuration)
     - [**Endpoint design**](#endpoint-design)
     - [**Exception handling**](#exception-handling)
+    - [**UUIDv4 usage and why**](#uuidv4-usage-and-why)
+    - [**Constructor encapsulation level**](#constructor-encapsulation-level)
+    - [**`Configuration` class and beans**](#configuration-class-and-beans)
 
 
 ## Definition of entities
@@ -45,6 +53,33 @@ The entities we'll use to define the system will be:
     <tr><td>user_id</td><td><b>text</td></tr>
     </table>
 
+
+## Docker strategy
+
+In order to keep all the project pieces together from the start and to understand every command better, we started to dockerize the project in the early stages.
+
+### Services
+
+For this project, I've had to create 4 different services (at the moment) to make them work together:
+
+1. *Database*: Using a Postgres15 image, this module job is to store relational data via Spring JPA backend.
+2. *Backend*: Using Java 21 and Spring, a enterprise-level backend with the best practices I know. Depends on the *database* and *localstack*.
+3. *Testing*: Using H2 (a in-memory database), this module job is to test out my functionalities. Depends on *localstack*.
+4. *Localstack*: AWS emulator for S3 buckets.
+
+### Multistage building
+
+On the `Dockerfile` we can see I wrote two different `FROM` statements with different steps on each one. This is a common strategy for image optimization called **Multistage building**.
+
+This strategy allows developers to write and build the application in layers and keeping just enough things to make it work on the final container. In my case, the first layer (*builder*) is the one to compile the whole project and, the second layer (*executor*) copies the required scripts and data from the *buidler* and runs it.
+
+### Docker Secrets
+
+A *secret* in Docker is very similar to the usage of a `.env` file to define environment variables but in a safe way for containers.
+
+If you use a .env to load your variables and run the project it'll run, but `docker inspect` might show them in plain text if someone gets in your system. To avoid this, I used `docker secrets` because docker encrypts the data and the attacker will be able to see garbage.
+
+The only problem I've got with this approach is that *you need to create a file per secret*, as there's no way to read multiple secrets from one single file (unlike `.env` files) without manual parsing. Also, I had to create some `.sh` files and put them as `ENTRYPOINT` on both `Dockerfile` because I had to manually load the environment vars from the secret files, but at least they're safe from attacks.
 
 ## Learning notes
 
