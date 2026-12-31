@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.demo.domain.dto.request.CreateVideoRequest;
 import com.example.demo.domain.dto.response.VideoResponse;
@@ -27,9 +28,9 @@ public class VideoService {
     }
 
     @Transactional
-    public VideoResponse save(CreateVideoRequest request) {
+    public VideoResponse save(CreateVideoRequest request, MultipartFile file) {
         User user = this.userLookupService.getReferenceById(request.getUserId());
-        String link = this.awsService.toS3(request.getFile());
+        String link = this.awsService.toS3(file);
 
         return VideoResponse.from(
             this.videoRepository.save(
