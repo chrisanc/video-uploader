@@ -33,6 +33,7 @@ services:
       - aws_access_key_id
       - aws_secret_access_key
       - aws_s3_bucket_name
+      - jwt_secret_key
     depends_on:
       database:
         condition: service_healthy
@@ -66,6 +67,7 @@ services:
       - aws_access_key_id
       - aws_secret_access_key
       - aws_s3_bucket_name
+      - jwt_secret_key
     volumes:
       - gradle_cache:/cache/.gradle
     depends_on:
@@ -90,6 +92,8 @@ secrets:
     file: .secrets/aws.s3.bucket-name
   localstack_auth_token:
     file: .secrets/localstack.auth.token
+  jwt_secret_key:
+    file: .secrets/jwt.secret_key
   
 volumes:
   pgdata:

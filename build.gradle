@@ -31,8 +31,16 @@ dependencies {
 	// Source: https://mvnrepository.com/artifact/org.projectlombok/lombok
 	compileOnly("org.projectlombok:lombok")
 	annotationProcessor 'org.projectlombok:lombok'
+	// Cloud dependencies
 	implementation(platform("software.amazon.awssdk:bom:2.61.7"))
 	implementation("software.amazon.awssdk:s3")
+	// JWT dependencies
+	// Source: https://mvnrepository.com/artifact/io.jsonwebtoken/jjwt-api
+	implementation("io.jsonwebtoken:jjwt-api:0.13.0")
+	// Source: https://mvnrepository.com/artifact/io.jsonwebtoken/jjwt-impl
+	runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
+	// Source: https://mvnrepository.com/artifact/io.jsonwebtoken/jjwt-jackson
+	runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.13.0")
 }
 
 tasks.named('test') {
