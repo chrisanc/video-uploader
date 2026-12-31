@@ -67,7 +67,7 @@ services:
       - aws_secret_access_key
       - aws_s3_bucket_name
     volumes:
-      - gradle_cache:/home/gradle/.gradle
+      - gradle_cache:/cache/.gradle
     depends_on:
       - localstack
   
